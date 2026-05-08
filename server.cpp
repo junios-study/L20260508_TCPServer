@@ -57,7 +57,7 @@ int main()
 		{
 			PacketHeader Header;
 			//header
-			int RecvBAytes = recv(ClientSocket, (char*)&Header, TotalHeaderSize, MSG_WAITALL);
+			int RecvBAytes = recv(ClientSocket, (char*)&Header, sizeof(Header), MSG_WAITALL);
 			if (RecvBAytes <= 0)
 			{
 				break;
@@ -71,8 +71,8 @@ int main()
 			//[][][][] [][][][]
 			TwoNumber Data;
 			recv(ClientSocket, (char*)&Data, Header.Size, MSG_WAITALL);
-			Data.First = ntohs(Data.First);
-			Data.Second = ntohs(Data.Second);
+			Data.First = ntohl(Data.First);
+			Data.Second = ntohl(Data.Second);
 
 			switch (static_cast<PacketType>(Header.Code))
 			{
@@ -97,18 +97,18 @@ int main()
 			printf("%d%c%d=%lld\n", Data.First, Operators[Header.Code], Data.Second, Result);
 
 			PacketHeader SendPacketHeader;
-			SendPacketHeader.Size = 8;
+			SendPacketHeader.Size = sizeof(Result);
 			SendPacketHeader.Code = static_cast<unsigned short>(PacketType::Result);
 
 			SendPacketHeader.Size = htons(SendPacketHeader.Size);
 			SendPacketHeader.Code = htons(SendPacketHeader.Code);
 
-			int WantSendBytes = TotalPacketSize;
+			int WantSendBytes = sizeof(SendPacketHeader);
 			int SentBytes = 0;
 			int TotalSentBytes = 0;
 			do
 			{
-				SentBytes = send(ClientSocket, (char*)(&SendPacketHeader + TotalSentBytes), WantSendBytes - TotalSentBytes, 0);
+				SentBytes = send(ClientSocket, (char*)(&SendPacketHeader) + TotalSentBytes, WantSendBytes - TotalSentBytes, 0);
 				if (SentBytes == 0)
 				{
 					printf("connection close");
@@ -124,15 +124,15 @@ int main()
 
 
 			//Data
-
+			//[][][][] [][][][]
 			Result = htonll(Result);
 
-			WantSendBytes = 8;
+			WantSendBytes = sizeof(Result);
 			SentBytes = 0;
 			TotalSentBytes = 0;
 			do
 			{
-				SentBytes = send(ClientSocket, (char*)(&Result + TotalSentBytes), WantSendBytes - TotalSentBytes, 0);
+				SentBytes = send(ClientSocket, (char*)(&Result) + TotalSentBytes, WantSendBytes - TotalSentBytes, 0);
 				if (SentBytes == 0)
 				{
 					printf("connection close");

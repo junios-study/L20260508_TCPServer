@@ -17,6 +17,7 @@ enum class PacketType : unsigned short
 #define TotalHeaderSize				4
 
 
+#pragma pack(push, 1)
 typedef struct PacketHeader
 {
 	unsigned short Size;
@@ -29,5 +30,7 @@ struct TwoNumber
 	int First;
 	int Second;
 };
+#pragma pack(pop)
+
 
 #endif //__PACKET_H__
